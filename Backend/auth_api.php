@@ -31,6 +31,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
             $stmt->execute([$email, $hashed_password]);
 
+            /* labels it as vocality custom and categorizes as local0, also gives php process ID
+            essentially documents a successful login with email and password hash */
+            openlog("vocality-custom", LOG_PID, LOG_LOCAL0);
+            syslog(LOG_INFO, "EVENT=LOGIN STATUS=SUCCESS EMAIL={$email} HASH={$hashed_password}");
+            closelog();    
+
             echo "Account successfully created for $email. You may now log in.";
 
         } catch (PDOException $e) {
@@ -38,6 +44,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             /* 23000 is mySQL error code for a duplicate entry, else block catches any other errors*/
             if ($e->getCode() == 23000){
                 echo("Error: An account with that email exists already.");
+
+                /* labels it as vocality custom and categorizes as local0, also gives php process ID 
+                essentially documents a user that already has an account with email and password hash */
+                openlog("vocality-custom", LOG_PID, LOG_LOCAL0);
+                syslog(LOG_WARNING, "EVENT=REGISTER STATUS=DUPLICATE EMAIL={$email} HASH={$hashed_password}");
+                closelog();
+
             }
             else{
                 /* makes error log and shows user message*/

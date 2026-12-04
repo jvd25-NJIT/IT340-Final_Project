@@ -64,7 +64,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     /* close the curl connection to free up memory*/
     curl_close($curl);
 
-    /* this if blobk checks if the user clicked login and if they put the right email and password*/
+    /* this if block checks if the user clicked login and if they put the right email and password*/
     if ($action_type === 'login' && trim($response) === "Success: Login authenticated!"){
 
         /* uses superglobal array for session so that the website remembers that the user is logged in */
