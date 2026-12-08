@@ -2,6 +2,8 @@
 
 /* connects to the SQL database using database.php */
 require_once('database.php');
+/* connects to the file that sends post requests to API */
+require_once('ai_helper.php');
 
 /* looks at the received POST request action and assigns it to variable, comes up as empty string if no POST
 request was sent */
@@ -19,14 +21,20 @@ if ($action === 'upload'){
     $filename = $_POST['filename'] ?? '';
     $mimeType = $_POST['mime_type'] ?? 'audio/mpeg';
     $isPublic = (int) ($_POST['is_public'] ?? 0);
+    $audioBase64 = $_POST['audio_base64'] ?? '';
     $audioBin = base64_decode($_POST['audio_base64'] ?? '');
+
+    /* sends it to the Gemini API using ai_helper.php */
+    $aiResult   = generateTranscriptAndNotes($audioBase64, $mimeType);
+    $transcript = $aiResult['transcript'];
+    $aiNotes    = $aiResult['ai_notes'];
 
     /* fills in all of the fields for the SQL statement and executes it */
     $stmt = $pdo->prepare("
-        INSERT INTO user_recordings (user_email, filename, mime_type, audio_data, is_public)
-        VALUES (?, ?, ?, ?, ?)
+        INSERT INTO user_recordings (user_email, filename, mime_type, audio_data, transcript, ai_notes, is_public)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
     ");
-    $stmt->execute([$email, $filename, $mimeType, $audioBin, $isPublic]);
+    $stmt->execute([$email, $filename, $mimeType, $audioBin, $transcript, $aiNotes, $isPublic]);
 
     /* notifies the fron end that JSON data is gonna be sent */
     header('Content-Type: application/json');

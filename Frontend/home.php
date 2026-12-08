@@ -150,6 +150,8 @@ function showRecording($rec, $comments, $isMine) { ?>
             </form>
         <?php endif; ?>
     </div>
+    <br>
+    <br>
     <hr>
 <?php }
 
@@ -160,7 +162,7 @@ require_once 'main.inc.php';
 <!-- welcome message -->
 <h2>Welcome to your Dashboard, <?= safe($email_name) ?></h2>
 <br>
-<h3>My Binders:</h3>
+
 <hr>
 
 <!-- allows you to upload an audio file, which will send a post request to VM2 for it to be saved in the 
@@ -180,6 +182,8 @@ database-->
 <?php else: ?>
     <?php foreach ($myRecordings as $rec) showRecording($rec, $commentsByRec[$rec['id']] ?? [], true); ?>
 <?php endif; ?>
+
+<br>
 
 <!-- also loops through the recordings of others and their recording info -->
 <h3>Other Users' Public Notes & Recordings:</h3>
